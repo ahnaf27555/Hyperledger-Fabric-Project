@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="./styles.css">
+
+    <title>HR & Security Portal</title>
+</head>
+<body>
+    <div class="text-center">
+        <h1>Enterprise Identity Management</h1>
+        <button onclick="getAll()">Get All Employees</button>
+        <span>||</span>
+        
+        <select id="search-type">
+            <option value="key">Search by ID</option>
+            <option value="department">Search by Department</option>
+            <option value="clearanceStatus">Search by Clearance Status</option>
+        </select>
+        <input id="search-input" type="text" placeholder="Enter search value...">
+        <button onclick="search()">Search</button>
+        
+        <div id="show-employee"></div>
+    </div>
+
+    <div class="text-center form-container">
+        <h3>Create Employee Identity</h3>
+        <form id="createForm" action="" name="createEmployee">
+            <div>
+                <label for="">Employee ID</label>
+                <input name="key" placeholder="EMP001" required />
+            </div>
+            <div>
+                <label for="">Department</label>
+                <input name="department" placeholder="HR / IT / Finance" required />
+            </div>
+            <div>
+                <label for="">Role</label>
+                <input name="role" placeholder="Developer / Manager / System Admin" required />
+            </div>
+            <div>
+                <label for="">Employee Name</label>
+                <input name="employee_name" placeholder="John Doe" required />
+            </div>
+            <div>
+                <label for="">Clearance Status</label>
+                <select name="clearance_status" required>
+                    <option value="Active">Active</option>
+                    <option value="Suspended">Suspended</option>
+                    <option value="Revoked">Revoked</option>
+                </select>
+            </div>
+            <div>
+                <button type="submit">Create</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="text-center form-container">
+        <h3>Update Clearance Status</h3>
+        <form id="updateForm" action="" name="updateClearance">
+            <div>
+                <label for="">Employee ID</label>
+                <input name="key" placeholder="EMP001" required />
+            </div>
+            <div>
+                <label for="">New Clearance Status</label>
+                <select name="clearance_status" required>
+                    <option value="Active">Active</option>
+                    <option value="Suspended">Suspended</option>
+                    <option value="Revoked">Revoked</option>
+                </select>
+            </div>
+            <div>
+                <button type="submit">Update</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // CREATING NEW EMPLOYEE
+        const createForm = document.getElementById('createForm');
+
+        createForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+            const bodyParam = new URLSearchParams(new FormData(createForm));
+
+            fetch('http://localhost:3000/create', {
+                method: 'POST',
+                body: bodyParam
+            })
+            .then(res => {
+                if (res.status !== 200) {
+                    alert('Failed to create employee');
+                    return;
+                }
+                return res.json();
+            })
+            .then(parsedRes => {
+                alert(parsedRes.message);
+                getAll();
+            })
+            .catch(err => {
+                console.error({ err });
+                alert('Failed to create employee');
+            });
+        });
+
+        // UPDATE CLEARANCE STATUS
+        const updateForm = document.getElementById('updateForm');
+
+        updateForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+            const bodyParam = new URLSearchParams(new FormData(updateForm));
+
+            fetch('http://localhost:3000/update', {
+                method: 'POST',
+                body: bodyParam
+            })
+            .then(res => {
+                if (res.status !== 200) {
+                    alert('Unable to update clearance status');
+                    return;
+                }
+                return res.json();
+            })
+            .then(parsedRes => {
+                alert(parsedRes.message);
+                getAll();
+            })
+            .catch(err => {
+                console.error({ err });
+                alert('Failed to update clearance status');
+            });
+        });
+
+        // SEARCH FUNCTION
+        function search() {
+            const searchType = document.getElementById('search-type').value;
+            const searchValue = document.getElementById('search-input').value;
+            
+            if (!searchValue) {
+                getAll();
+                return;
+            }
+
+            let api = 'http://localhost:3000/get-employee?';
+            if (searchType === 'key') {
+                api += 'key=' + encodeURIComponent(searchValue);
+            } else if (searchType === 'department') {
+                api += 'department=' + encodeURIComponent(searchValue);
+            } else if (searchType === 'clearanceStatus') {
+                api += 'clearanceStatus=' + encodeURIComponent(searchValue);
+            }
+
+            fetch(api)
+                .then(res => res.json())
+                .then(parsedRes => {
+                    renderEmployees(parsedRes);
+                })
+                .catch(err => {
+                    alert('Operation failed');
+                    console.error({ err });
+                });
+        }
+
+        // GET ALL EMPLOYEES
+        function getAll() {
+            fetch('http://localhost:3000/get-employee')
+                .then(res => res.json())
+                .then(parsedRes => {
+                    renderEmployees(parsedRes);
+                })
+                .catch(err => {
+                    alert('Operation failed');
+                    console.error({ err });
+                });
+        }
+
+        // RENDER EMPLOYEES
+        function renderEmployees(data) {
+            let employeeMarkup = '';
+            
+            // Handle single object response (when searching by key)
+            if (!Array.isArray(data)) {
+                data = [data];
+            }
+
+            data.forEach(item => {
+                employeeMarkup += `
+                    <div class="car-item">
+                        <p><strong>ID:</strong> ${item.Key}</p>
+                        <p><strong>Department:</strong> ${item.Record.department}</p>
+                        <p><strong>Role:</strong> ${item.Record.role}</p>
+                        <p><strong>Name:</strong> ${item.Record.employee_name}</p>
+                        <p><strong>Clearance:</strong> ${item.Record.clearance_status}</p>
+                    </div>`;
+            });
+
+            const container = document.getElementById('show-employee');
+
+            // Clean existing content
+            while (container.hasChildNodes()) {
+                container.removeChild(container.firstChild);
+            }
+
+            // Add new employee data
+            container.insertAdjacentHTML('beforeend', employeeMarkup);
+        }
+
+        // Load all employees on page load
+        window.onload = getAll;
+    </script>
+</body>
+</html>

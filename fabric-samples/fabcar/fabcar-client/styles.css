@@ -1,0 +1,62 @@
+label {
+    display: inline-block;
+    width: 160px;
+    padding: 10px 5px;
+    text-align: right;
+}
+
+#show-employee {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.form-container {
+    border: 1px solid rgb(229, 229, 229);
+    width: 60%;
+    margin: 10px auto;
+    padding: 15px 10px;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+}
+
+.car-item {
+    width: 220px;
+    border: 1px solid #ddd;
+    padding: 10px;
+    margin: 5px;
+    border-radius: 5px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.text-center {
+    text-align: center;
+}
+
+h1 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+select, input {
+    padding: 5px;
+    margin: 5px;
+    border-radius: 3px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 5px 15px;
+    margin: 5px;
+    border-radius: 3px;
+    border: 1px solid #ccc;
+    background-color: #f0f0f0;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #e0e0e0;
+}
